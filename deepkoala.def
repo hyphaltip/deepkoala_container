@@ -1,0 +1,39 @@
+# deepkoala.sif: DeepKOALA v0.4-beta (pinned Git tag), PyTorch 2.9.0 (CUDA 12.8 build).
+# Preferred route: GitHub Actions builds the Docker image; ./pull_sif.sh converts it.
+Bootstrap: docker
+From: continuumio/miniconda3
+
+%files
+    deepkoala.yml /opt/deepkoala.yml
+    install_deepkoala.sh /opt/install_deepkoala.sh
+
+%post
+    set -eu
+    conda env create -f /opt/deepkoala.yml
+    PATH="/opt/conda/envs/deepkoala/bin:$PATH" bash /opt/install_deepkoala.sh 0.4-beta
+    conda list -n deepkoala > /opt/deepkoala_conda_list.txt
+    conda clean --all -y
+    rm -rf /opt/deepkoala.yml /opt/install_deepkoala.sh /root/.cache/pip
+
+%environment
+    export PATH="/usr/local/bin:/opt/conda/envs/deepkoala/bin:${PATH}"
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+    export PYTHONNOUSERSITE=1
+
+%test
+    set -eu
+    grep -F "0.4-beta" /opt/deepkoala/BUILD_VERSION
+    deepkoala --help > /dev/null
+    command -v hmmsearch
+    python -c "import torch; print('torch', torch.__version__); assert torch.__version__.startswith('2.9.0')"
+
+%labels
+    Author jason.stajich@ucr.edu
+    DeepKOALA 0.4-beta
+
+%help
+    DeepKOALA v0.4-beta. Run: apptainer exec --nv deepkoala-0.4-beta.sif deepkoala --help
+    The models are NOT in the image; bind the folder that holds <YYYYMM>/, e.g.
+    --bind /srv/projects/db/deepkoala:/opt/deepkoala/resources
+    The conda package list is in /opt/deepkoala_conda_list.txt inside the image.

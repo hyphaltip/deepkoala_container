@@ -1,0 +1,6 @@
+*.sif
+*.simg
+bootstrap_cache/
+build.log
+build.err
+*.log

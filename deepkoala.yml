@@ -1,0 +1,20 @@
+# deepkoala.yml: Python and HMMER (used only by deepkoala --multi). DeepKOALA is not on PyPI or
+# conda: the build installs it from the pinned GitHub tag. numpy, pandas and tqdm are the
+# versions in its requirements.txt. torch 2.9.0 from PyPI is the CUDA 12.8 build.
+name: deepkoala
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - hmmer=3.4
+  - git
+  - pip
+  - pigz
+  - zstd
+  - procps-ng
+  - pip:
+      - torch==2.9.0
+      - numpy==1.26.3
+      - pandas==2.2.2
+      - tqdm==4.66.4
